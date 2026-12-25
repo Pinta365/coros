@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions: `check.yml` (fmt, lint, type-check, test, publish dry run on push and PR), `publish.yml` (publish to JSR on a GitHub release), and
+  `sport-types.yml` (weekly `sport:check`, opening or updating a `sport-types` issue when COROS adds a sport type).
+
+### Changed
+
+- README: Node / Bun install via `npx jsr add` / `bunx jsr add`, and the sport type count clarified as 60 current plus 2 legacy.
+
 ## [0.0.1] - 2026-08-02
 
 ### Added

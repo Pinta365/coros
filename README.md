@@ -15,7 +15,18 @@ import { CorosClient } from "jsr:@pinta365/coros";
 // or with deno.json imports: import { CorosClient } from "@pinta365/coros";
 ```
 
-**Node / Bun:** Use a JSR-compatible loader or copy the source; `deno.json` imports can be resolved with appropriate tooling.
+**Node / Bun:**
+
+```bash
+npx jsr add @pinta365/coros   # Node
+bunx jsr add @pinta365/coros  # Bun
+```
+
+```ts
+import { CorosClient } from "@pinta365/coros";
+```
+
+JSR compiles the package to JavaScript for npm clients, so no TypeScript loader is needed. See [Runtime matrix](#runtime-matrix) for Node versions.
 
 ## Quick start
 
@@ -54,7 +65,7 @@ Pick the `region` that matches where your COROS account lives — a token from o
   records. Dashboard layout preferences (`getPrivateProfile`).
 - **Upload:** Upload FIT/TCX (`uploadActivity`), list import jobs (`getImportList`), remove from import list (`removeFromImportList`).
 - **Sport types:** `SPORT_TYPE_API_VALUES` (key to API value) and `sportTypeName()` (API value back to key, for the numeric `sportType` on list
-  items). Covers all 60 modes the Training Hub knows.
+  items). Covers all 60 modes the Training Hub currently lists, plus two legacy values (`customSport` = 98, `climb` = 106), 62 in total.
 
 ### A note on `sportType`
 

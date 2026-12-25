@@ -1,0 +1,66 @@
+# .github/workflows/sport-types.yml
+#
+# Weekly check that SPORT_TYPE_API_VALUES still covers every sport type the Training Hub publishes
+# (deno task sport:check, which reads COROS's public static assets; no account or secrets needed).
+# If a sport type is missing, it opens an issue labelled "sport-types", or comments on the open one.
+name: Sport type check
+on:
+    schedule:
+        - cron: "0 6 * * 1" # Mondays 06:00 UTC
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    issues: write
+
+concurrency:
+    group: sport-types
+    cancel-in-progress: false
+
+jobs:
+    sport-types:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v4
+            - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: v2.x
+
+            - name: Check sport types
+              id: check
+              run: |
+                  set +e
+                  NO_COLOR=1 deno task sport:check > sport-check.log 2>&1; status=$?
+                  cat sport-check.log
+                  echo "status=$status" >> "$GITHUB_OUTPUT"
+                  {
+                      echo "## Sport type check"
+                      echo '```'
+                      grep -vE "^(Task|Download) " sport-check.log
+                      echo '```'
+                  } >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Report missing sport types
+              if: steps.check.outputs.status != '0'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  {
+                      echo "The weekly sport type check failed ([run]($RUN_URL)). Either COROS added a sport type that"
+                      echo "\`SPORT_TYPE_API_VALUES\` does not declare, or its static assets could not be read."
+                      echo
+                      echo '```'
+                      grep -vE "^(Task|Download) " sport-check.log | head -c 20000
+                      echo '```'
+                  } > report.md
+
+                  gh label create sport-types --color d93f0b --description "Sport type map out of sync with COROS" 2>/dev/null || true
+                  open_issue=$(gh issue list --label sport-types --state open --json number --jq '.[0].number')
+                  if [ -n "$open_issue" ]; then
+                      gh issue comment "$open_issue" --body-file report.md
+                  else
+                      gh issue create --title "Sport types out of sync with COROS" --label sport-types --body-file report.md
+                  fi
+                  exit 1
